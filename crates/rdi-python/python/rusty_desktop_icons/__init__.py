@@ -44,6 +44,7 @@ import sys
 
 from ._builtin_shaders import BuiltinShader
 from ._enums import (
+    CaptureMode,
     CurveKind,
     DurationKind,
     FinishReasonKind,
@@ -118,6 +119,7 @@ init_logging(target=LogTarget.Loguru)
 
 __all__ = [
     "BuiltinShader",
+    "CaptureMode",
     "CurveKind",
     "DurationKind",
     "FinishReasonKind",

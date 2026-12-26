@@ -32,10 +32,22 @@ impl PyCanvas {
 #[pyclass(frozen, module = "rusty_desktop_icons", name = "CapturedFrame")]
 pub struct PyCapturedFrame {
     pub(crate) inner: rdi_core::CapturedFrame,
+    pub(crate) monitors: Vec<rdi_core::MonitorInfo>,
+}
+
+impl From<rdi_core::CapturedFrame> for PyCapturedFrame {
+    fn from(inner: rdi_core::CapturedFrame) -> Self {
+        Self { inner, monitors: Vec::new() }
+    }
 }
 
 #[pymethods]
 impl PyCapturedFrame {
+    /// Displays used by capture_desktop, empty for scene and timeline frames.
+    #[getter]
+    fn monitors(&self) -> Vec<crate::geometry::PyMonitorInfo> {
+        self.monitors.iter().cloned().map(crate::geometry::PyMonitorInfo::from_inner).collect()
+    }
     #[getter]
     fn width(&self) -> u32 { self.inner.width }
     #[getter]
@@ -64,7 +76,7 @@ impl PyRenderSession {
     fn duration(&self) -> f64 { self.inner.duration }
 
     fn render_at(&self, py: Python<'_>, seconds: f64) -> PyResult<PyCapturedFrame> {
-        py.detach(|| self.inner.render_at(seconds)).map(|inner| PyCapturedFrame { inner }).map_err(map_desktop_error)
+        py.detach(|| self.inner.render_at(seconds)).map(PyCapturedFrame::from).map_err(map_desktop_error)
     }
 
     fn close(&self, py: Python<'_>) -> PyResult<()> {

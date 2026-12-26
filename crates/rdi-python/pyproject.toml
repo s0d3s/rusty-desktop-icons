@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "rusty-desktop-icons"
-version = "0.2.30"
+version = "0.2.32"
 description = "Rust-powered Windows desktop icon controller and animator."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -32,4 +32,4 @@ Documentation = "https://s0d3s.github.io/rusty-desktop-icons/"
 [tool.maturin]
 module-name = "rusty_desktop_icons._rusty_desktop_icons"
 python-source = "python"
-exclude = ["**/*.pdb", "**/*.PDB", "**/*.ilk", "**/*.exp", "**/*.lib"]
+exclude = ["**/*.pdb", "**/*.PDB", "**/*.ilk", "**/*.exp", "**/*.lib", "**/__pycache__/**", "**/*.pyc"]

@@ -2,6 +2,12 @@
 """String-compatible choices accepted by the native bindings."""
 from enum import Enum
 
+class CaptureMode(str, Enum):
+    """Layers to include in a desktop capture."""
+    Icons = 'icons'
+    Wallpaper = 'wallpaper'
+    Desktop = 'desktop'
+
 class KeyframeInterp(str, Enum):
     """Interpolation between sampled or explicit keyframes."""
     Linear = 'linear'

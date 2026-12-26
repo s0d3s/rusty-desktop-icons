@@ -89,7 +89,7 @@ def complete_native(source: str, native: ModuleType) -> str:
         text += "\nif sys.platform == 'win32':\n" + indent("\n".join(windows_declarations), "    ") + "\n"
     return (HEADER + "from __future__ import annotations\nimport sys\nimport typing\n"
             "from ._builtin_shaders import BuiltinShader\n"
-            "from ._enums import KeyframeInterp, LogTarget\n\n" + text)
+            "from ._enums import CaptureMode, KeyframeInterp, LogTarget\n\n" + text)
 
 
 def wrapper_stub(native: ModuleType) -> str:

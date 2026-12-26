@@ -24,7 +24,7 @@ preserve their public Python type and message through pickle/process transport.
 ## Enum Values
 
 Python `CurveKind`, `DurationKind`, `FolderFlagOpKind`, `FinishReasonKind`,
-`KeyframeInterp`, `ShaderPipeline`, `BuiltinShader` and `LogTarget` are
+`CaptureMode`, `KeyframeInterp`, `ShaderPipeline`, `BuiltinShader` and `LogTarget` are
 string-backed enums. Prefer their members; legacy string inputs remain accepted.
 They compare/serialize as strings, but exact `type(value) is str` checks are
 inappropriate. Folder flags are a Windows-only `IntFlag`. Stop/timeline enums

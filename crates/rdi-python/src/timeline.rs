@@ -81,12 +81,12 @@ pub struct PyTimelineSession {
 impl PyTimelineSession {
     /// Capture the last submitted overlay frame, without changing playback.
     fn capture(&self, py: Python<'_>) -> PyResult<crate::scene::PyCapturedFrame> {
-        py.detach(|| self.inner.capture()).map(|inner| crate::scene::PyCapturedFrame { inner }).map_err(map_desktop_error)
+        py.detach(|| self.inner.capture()).map(crate::scene::PyCapturedFrame::from).map_err(map_desktop_error)
     }
 
     /// Pause, seek and capture as one worker operation. Position is normalized.
     fn seek_and_capture(&self, py: Python<'_>, position: f64) -> PyResult<crate::scene::PyCapturedFrame> {
-        py.detach(|| self.inner.seek_and_capture(position)).map(|inner| crate::scene::PyCapturedFrame { inner }).map_err(map_desktop_error)
+        py.detach(|| self.inner.seek_and_capture(position)).map(crate::scene::PyCapturedFrame::from).map_err(map_desktop_error)
     }
 
     /// Play toward a normalized position in [0, 1] at a positive finite speed.

@@ -29,6 +29,10 @@ or custom shader effects.
 - Animate with configurable curves, independent axis motion and reversible timelines.
 - Apply Glitch, Particle Vortex, Dust Transfer and Silk Flow effects, or trusted custom HLSL.
 - Render scenes off-screen and export frames without moving real icons.
+- Capture transparent icons, the Windows wallpaper or both with
+  `controller.capture_desktop(mode=rdi.CaptureMode.Icons)`,
+  `rdi.CaptureMode.Wallpaper` or `rdi.CaptureMode.Desktop` (default).
+  [Desktop layers and PNG conversion](https://s0d3s.github.io/rusty-desktop-icons/concepts/rendering/#desktop-layers).
 
 ## Showcases
 

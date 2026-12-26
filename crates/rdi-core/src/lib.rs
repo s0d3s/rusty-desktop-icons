@@ -92,6 +92,6 @@ pub use overlay_plan::{
     SnapshotFrame, SnapshotIconGeometry,
 };
 pub use snapshot::IconSnapshot;
-pub use scene::{Canvas, CapturedFrame, RenderSession, Scene, SceneIcon, SceneRenderer};
+pub use scene::{Canvas, CaptureMode, CapturedFrame, DesktopCapture, RenderSession, Scene, SceneIcon, SceneRenderer};
 pub use spec::{AnimationOptions, AnimationPreset, FolderFlagOp, IconAnimationSpec};
 pub use timeline::{PlaybackHandle, PlaybackOutcome, TimelineCloseMode, TimelineSession, TimelineState};

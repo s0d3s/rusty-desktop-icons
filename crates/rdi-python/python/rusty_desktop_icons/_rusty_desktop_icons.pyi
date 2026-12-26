@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 import typing
 from ._builtin_shaders import BuiltinShader
-from ._enums import KeyframeInterp, LogTarget
+from ._enums import CaptureMode, KeyframeInterp, LogTarget
 
 """
 Rust-powered Windows desktop icon controller and animator.
@@ -142,6 +142,11 @@ class CapturedFrame:
     @property
     def height(self, /) -> int: ...
     @property
+    def monitors(self, /) -> list[MonitorInfo]:
+        """
+        Displays used by capture_desktop, empty for scene and timeline frames.
+        """
+    @property
     def pixel_format(self, /) -> str: ...
     @property
     def pixels(self, /) -> bytes: ...
@@ -278,6 +283,16 @@ class DesktopController:
         `new_flags = (old_flags & !mask) | (values & mask)`
 
         Raises `AnimationBusy` while an animation is running.
+        """
+    def capture_desktop(self, /, mode: "CaptureMode | str" = "desktop", *, monitor_id: str |None = None, draw_labels: bool = True, draw_shortcut_overlay: bool = True, draw_shield_overlay: bool = True) -> CapturedFrame:
+        """
+        Reconstruct CaptureMode.Icons on transparency, CaptureMode.Wallpaper alone,
+        or CaptureMode.Desktop (both). Equivalent strings are also accepted.
+
+        Uses current Shell artwork and the configured Windows background, never
+        screen pixels, application windows, taskbar or cursor. Omit monitor_id
+        for all displays. The frame's monitors describe its virtual-screen origin.
+        Raises AnimationBusy during animation, preparation or a reserved session.
         """
     def desktop_info(self, /) -> DesktopInfo: ...
     def get_flags(self, /) -> int:

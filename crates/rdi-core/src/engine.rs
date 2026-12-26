@@ -82,6 +82,12 @@ pub(crate) enum WorkerMsg {
     DesktopInfo {
         resp: Sender<Result<crate::DesktopInfo, DesktopError>>,
     },
+    CaptureDesktop {
+        mode: crate::CaptureMode,
+        monitor_id: Option<String>,
+        options: crate::OverlayRenderOptions,
+        resp: Sender<Result<crate::DesktopCapture, DesktopError>>,
+    },
     RenderOverlaySnapshot {
         width_px: u32,
         height_px: u32,
@@ -185,6 +191,9 @@ pub(crate) fn worker_main(
             }
             WorkerMsg::DesktopInfo { resp } => {
                 run_sync_command(SyncCommand::DesktopInfo(resp), &mut *backend);
+            }
+            WorkerMsg::CaptureDesktop { mode, monitor_id, options, resp } => {
+                let _ = resp.send(backend.capture_desktop(mode, monitor_id.as_deref(), options));
             }
             WorkerMsg::RenderOverlaySnapshot {
                 width_px,
@@ -959,6 +968,10 @@ fn handle_control(
     let _ = tolerance_abs;
 
     match msg {
+        WorkerMsg::CaptureDesktop { resp, .. } => {
+            let _ = resp.send(Err(DesktopError::AnimationBusy));
+            Control::Continue
+        }
         WorkerMsg::PrepareScene { resp, .. } => {
             let _ = resp.send(Err(DesktopError::AnimationBusy));
             Control::Continue

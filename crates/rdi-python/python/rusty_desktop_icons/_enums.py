@@ -8,6 +8,14 @@ class _StringEnum(str, Enum):
         return self.value
 
 
+class CaptureMode(_StringEnum):
+    """Layers to include in a desktop capture."""
+
+    Icons = "icons"
+    Wallpaper = "wallpaper"
+    Desktop = "desktop"
+
+
 class KeyframeInterp(_StringEnum):
     """Interpolation between sampled or explicit keyframes."""
 

@@ -36,6 +36,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod backend;
+mod capture;
 mod com;
 mod folder_flags;
 pub mod ids;

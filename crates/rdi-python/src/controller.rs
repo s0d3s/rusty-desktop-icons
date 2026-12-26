@@ -227,6 +227,40 @@ impl PyDesktopController {
             .map(PyMonitorInfo::from_inner))
     }
 
+    /// Reconstruct CaptureMode.Icons on transparency, CaptureMode.Wallpaper alone,
+    /// or CaptureMode.Desktop (both). Equivalent strings are also accepted.
+    ///
+    /// Uses current Shell artwork and the configured Windows background, never
+    /// screen pixels, application windows, taskbar or cursor. Omit monitor_id
+    /// for all displays. The frame's monitors describe its virtual-screen origin.
+    /// Raises AnimationBusy during animation, preparation or a reserved session.
+    #[pyo3(signature = (mode: "CaptureMode | str"="desktop", *, monitor_id=None, draw_labels=true,
+        draw_shortcut_overlay=true, draw_shield_overlay=true))]
+    fn capture_desktop(
+        &self,
+        py: Python<'_>,
+        mode: &str,
+        monitor_id: Option<&str>,
+        draw_labels: bool,
+        draw_shortcut_overlay: bool,
+        draw_shield_overlay: bool,
+    ) -> PyResult<crate::scene::PyCapturedFrame> {
+        let mode = match mode {
+            "icons" => rdi_core::CaptureMode::Icons,
+            "wallpaper" => rdi_core::CaptureMode::Wallpaper,
+            "desktop" => rdi_core::CaptureMode::Desktop,
+            _ => return Err(pyo3::exceptions::PyValueError::new_err(
+                "mode must be 'icons', 'wallpaper' or 'desktop'",
+            )),
+        };
+        let options = rdi_core::OverlayRenderOptions {
+            draw_labels, draw_shortcut_overlay, draw_shield_overlay,
+        };
+        let capture = py.detach(|| self.inner.capture_desktop(mode, monitor_id, options))
+            .map_err(map_desktop_error)?;
+        Ok(crate::scene::PyCapturedFrame { inner: capture.frame, monitors: capture.monitors })
+    }
+
     /// Render one frame of the overlay off-screen with pixel and geometry data.
     ///
     /// `positions` is an iterable of `(icon_id, (x, y))` pairs (or

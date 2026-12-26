@@ -23,6 +23,7 @@ use crate::{DesktopError, IconId, IconSnapshot, MonitorInfo, OverlayRenderOption
 /// worker thread is joined on `Drop`.
 pub struct DesktopController {
     tx: Sender<WorkerMsg>,
+    worker_id: thread::ThreadId,
     worker: Mutex<Option<JoinHandle<()>>>,
 }
 
@@ -78,6 +79,7 @@ impl DesktopController {
             })?;
         Ok(Self {
             tx,
+            worker_id: worker.thread().id(),
             worker: Mutex::new(Some(worker)),
         })
     }
@@ -189,6 +191,34 @@ impl DesktopController {
         self.tx.send(WorkerMsg::DesktopInfo { resp: response })
             .map_err(|_| DesktopError::WorkerCrashed("channel closed".into()))?;
         receiver.recv()
+            .map_err(|_| DesktopError::WorkerCrashed("worker dropped response".into()))?
+    }
+
+    /// Reconstruct desktop layers at native resolution, excluding windows, cursor and taskbar.
+    ///
+    /// Pass an ID from [`Self::list_monitors`] or `None` for all displays. The frame's
+    /// origin is the top-left of the returned monitor bounds, with transparent gaps.
+    /// Returns [`DesktopError::AnimationBusy`] while the worker is reserved.
+    pub fn capture_desktop(
+        &self,
+        mode: crate::CaptureMode,
+        monitor_id: Option<&str>,
+        options: OverlayRenderOptions,
+    ) -> Result<crate::DesktopCapture, DesktopError> {
+        // An animation observer cannot wait on its own worker's reply channel.
+        if thread::current().id() == self.worker_id {
+            return Err(DesktopError::AnimationBusy);
+        }
+        let (resp, response) = bounded(1);
+        self.tx
+            .send(WorkerMsg::CaptureDesktop {
+                mode,
+                monitor_id: monitor_id.map(str::to_owned),
+                options,
+                resp,
+            })
+            .map_err(|_| DesktopError::WorkerCrashed("channel closed".into()))?;
+        response.recv()
             .map_err(|_| DesktopError::WorkerCrashed("worker dropped response".into()))?
     }
 

@@ -189,6 +189,10 @@ static TASKBAR_CREATED_MSG: OnceLock<u32> = OnceLock::new();
 /// consumed by the other. [`OverlayClaim`] makes that impossible.
 static OVERLAY_CLAIMED: AtomicBool = AtomicBool::new(false);
 
+pub(crate) fn overlay_in_use() -> bool {
+    OVERLAY_CLAIMED.load(Ordering::Acquire)
+}
+
 /// RAII proof that this thread owns the process-wide overlay slot.
 ///
 /// Held as a field of [`OverlaySession`], so the release rides the

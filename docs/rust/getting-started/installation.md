@@ -13,9 +13,9 @@ cargo add rdi-core
 cargo add rdi-platform-windows
 ```
 
-[`rdi-core`](https://crates.io/crates/rdi-core) contains the controller and
+[`rdi-core`](https://docs.rs/crate/rdi-core/latest) contains the controller and
 platform-independent animation types.
-[`rdi-platform-windows`](https://crates.io/crates/rdi-platform-windows) provides
+[`rdi-platform-windows`](https://docs.rs/crate/rdi-platform-windows/latest) provides
 the Windows backend and HLSL compiler. Use compatible versions of the two crates
 and commit your application's Cargo lockfile. This proof of concept does not
 promise a stable API between releases.

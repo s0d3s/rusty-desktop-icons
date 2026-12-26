@@ -28,11 +28,14 @@ Observers also run there; see [non-blocking execution](execution.md).
 | One transition that finalizes automatically | [Animation](animation.md) |
 | Interactive preview, scrub and reverse | [Timeline](timelines.md) |
 | Exact-time pixels without desktop writes | [Render session](rendering.md) |
+| Still image of icons, wallpaper or both | [Desktop layers](desktop-layers) |
 
 Preparation captures artwork and builds resources once. Live overlay playback
 temporarily moves/hides real icons while drawing copies. Off-screen rendering
 shares motion, layout and shaders, but never enters that Shell visibility
-lifecycle. Neither capture API is a screenshot of wallpaper or other windows.
+lifecycle. Timeline and scene frames exclude the wallpaper. Desktop capture
+can reconstruct it from Windows settings; none of these operations reads
+pixels from other windows.
 
 ## Backend Integration Types
 

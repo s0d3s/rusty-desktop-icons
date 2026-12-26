@@ -190,6 +190,8 @@ fn timeline_rewinds_completed_tracks_without_finalizing() {
         assert!(desktop.overlay_finalize_log().is_empty());
     }
     assert!(matches!(controller.set_positions(vec![]), Err(DesktopError::AnimationBusy)));
+    assert!(matches!(controller.capture_desktop(rdi_core::CaptureMode::Icons, None, Default::default()),
+        Err(DesktopError::AnimationBusy)));
     timeline.close(rdi_core::TimelineCloseMode::RestoreOrigins).unwrap();
     assert_eq!(desktop.overlay_finalize_log().len(), 1);
     assert_eq!(desktop.position_of(&IconId::from("long")), Some(Point::new(0, 10)));
@@ -301,6 +303,8 @@ fn preparation_does_not_move_or_consume_duration() {
     assert!(desktop.overlay_frame_log().is_empty());
     assert!(desktop.commit_log().is_empty());
     assert!(matches!(controller.set_positions(vec![]), Err(DesktopError::AnimationBusy)));
+    assert!(matches!(controller.capture_desktop(rdi_core::CaptureMode::Wallpaper, None, Default::default()),
+        Err(DesktopError::AnimationBusy)));
     std::thread::sleep(StdDuration::from_millis(180));
     assert!(desktop.overlay_frame_log().is_empty());
     let clock = std::time::Instant::now();
@@ -736,6 +740,24 @@ fn flag_helpers_have_expected_semantics() {
 // ---------------------------------------------------------------------------
 
 #[test]
+fn capture_from_an_animation_observer_cannot_wait_on_its_own_worker() {
+    let desktop = FakeDesktop::new();
+    desktop.add_icon(snap("a", 0, 0));
+    let controller = Arc::new(DesktopController::new(desktop).unwrap());
+    let observer = Arc::clone(&controller);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let pre = PreObservers::new().on_start(move |_| {
+        let result = observer.capture_desktop(rdi_core::CaptureMode::Icons, None, Default::default());
+        tx.send(result).unwrap();
+    });
+    let handle = controller.animate_with_observers(
+        vec![linear_spec("a", (100, 0), 30)], test_options(), pre,
+    ).unwrap();
+    assert!(matches!(rx.recv_timeout(WAIT_TIMEOUT), Ok(Err(DesktopError::AnimationBusy))));
+    assert_eq!(handle.wait_timeout(WAIT_TIMEOUT), Some(FinishReason::Completed));
+}
+
+#[test]
 fn shell_writes_are_refused_while_an_animation_runs() {
     let desktop = FakeDesktop::new();
     desktop.add_icon(snap("a", 0, 0));
@@ -752,6 +774,10 @@ fn shell_writes_are_refused_while_an_animation_runs() {
     ));
     assert!(matches!(
         ctrl.apply_flags(0x4, 0xFFFF_FFFF),
+        Err(DesktopError::AnimationBusy)
+    ));
+    assert!(matches!(
+        ctrl.capture_desktop(rdi_core::CaptureMode::Desktop, None, Default::default()),
         Err(DesktopError::AnimationBusy)
     ));
 

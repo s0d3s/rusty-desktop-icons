@@ -74,6 +74,16 @@ pub trait DesktopBackend: Send + 'static {
         Err(DesktopError::UnsupportedPlatform)
     }
 
+    /// Reconstruct desktop layers on the worker without reading the screen or writing Shell state.
+    fn capture_desktop(
+        &mut self,
+        _mode: crate::CaptureMode,
+        _monitor_id: Option<&str>,
+        _options: OverlayRenderOptions,
+    ) -> Result<crate::DesktopCapture, DesktopError> {
+        Err(DesktopError::UnsupportedPlatform)
+    }
+
     // -----------------------------------------------------------------
     // Overlay-based animation.
     // -----------------------------------------------------------------

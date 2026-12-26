@@ -4,6 +4,62 @@ Off-screen rendering uses real icon artwork without moving or hiding desktop
 icons. It creates no overlay window. This is useful for thumbnails, exported
 animations, deterministic shader tests and previews in another application.
 
+(desktop-layers)=
+## Desktop layers
+
+`capture_desktop` reconstructs a still image from Windows settings and Shell
+artwork. It does not hide icons, move them, minimize windows or read screen
+pixels. The taskbar, cursor and open applications never appear. Use it only
+when it is appropriate to share the wallpaper, icon thumbnails and labels.
+
+| Python mode | Rust `CaptureMode` | Result |
+| --- | --- | --- |
+| `rdi.CaptureMode.Icons` | `Icons` | Current icon positions on transparency |
+| `rdi.CaptureMode.Wallpaper` | `Wallpaper` | Windows background only, without enumerating icons |
+| `rdi.CaptureMode.Desktop` (default) | `Desktop` | Icons over the background |
+
+Python also accepts the string values `"icons"`, `"wallpaper"` and `"desktop"`.
+It returns a `CapturedFrame`. Install Pillow separately to save PNGs:
+
+```python
+import rusty_desktop_icons as rdi
+from PIL import Image
+
+controller = rdi.DesktopController()
+monitor = next(m for m in controller.list_monitors() if m.is_primary)
+frame = controller.capture_desktop(rdi.CaptureMode.Icons, monitor_id=monitor.id, draw_labels=False)
+image = Image.frombytes("RGBa", (frame.width, frame.height), frame.pixels, "raw", "BGRa")
+image.convert("RGBA").save("icons.png")
+```
+
+`draw_labels`, `draw_shortcut_overlay` and `draw_shield_overlay` default to
+true. Rust accepts the same choices in `OverlayRenderOptions` and returns
+`DesktopCapture` with `frame` and `monitors`:
+
+```rust
+use rdi_core::{CaptureMode, DesktopController, DesktopError, OverlayRenderOptions};
+
+fn capture(controller: &DesktopController) -> Result<rdi_core::DesktopCapture, DesktopError> {
+    controller.capture_desktop(CaptureMode::Desktop, None, OverlayRenderOptions::default())
+}
+```
+
+Omit `monitor_id` to include all displays at native resolution. The minimum
+`left` and `top` among the captured monitor bounds give the frame origin in
+virtual-screen pixels. Gaps are transparent. Each monitor renders its own
+icons at its DPI, clipped at its edges. A still has `seconds == 0.0`;
+Python's `frame.monitors` is empty for timeline and scene frames. The limit
+is 33,554,432 output pixels and 8192 pixels per individual monitor axis.
+
+This is not an exact Explorer screenshot. Windows supplies the configured
+image or solid color. Center, Tile, Stretch, Fit, Fill and Span are supported;
+Span uses the whole desktop even when capturing one display. Unreadable
+images fail rather than falling back to a screen grab. Third-party live
+wallpapers, transitions, selection and hover effects are not reproduced.
+The icon layer uses enumerated icons, not Explorer's transient visibility.
+Capture raises `AnimationBusy` while the controller is reserved. Use
+[timeline capture](timelines.md) for an in-progress animation.
+
 ## Canvas and Scene
 
 `Canvas` declares output width/height in pixels, DPI scale and baseline icon

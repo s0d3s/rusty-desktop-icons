@@ -10,6 +10,9 @@ def check_api(controller: rdi.DesktopController, timeline: rdi.TimelineSession) 
     curve = rdi.Curve.from_function(lambda progress: progress * progress)
     assert_type(curve, rdi.Curve)
     assert_type(controller.list_icons(), list[rdi.IconSnapshot])
+    frame = controller.capture_desktop(mode=rdi.CaptureMode.Icons, monitor_id="display", draw_labels=False)
+    assert_type(frame, rdi.CapturedFrame)
+    assert_type(frame.monitors, list[rdi.MonitorInfo])
     assert_type(timeline.play_to(1.0), rdi.PlaybackHandle)
     assert_type(timeline.close(), rdi.FinishReason)
     spec = rdi.IconAnimationSpec("id", (10, 20), rdi.Duration.fixed(1.0), curve)
@@ -36,6 +39,7 @@ def check_animation_presets() -> None:
 
 
 def check_string_enums(reason: rdi.FinishReason) -> None:
+    assert_type(rdi.CaptureMode("wallpaper"), rdi.CaptureMode)
     curve = rdi.Curve.keyframes([(0.0, 0.0), (1.0, 1.0)], interp=rdi.KeyframeInterp.Step)
     assert_type(curve.kind, rdi.CurveKind)
     assert_type(rdi.Duration.fixed(1.0).kind, rdi.DurationKind)

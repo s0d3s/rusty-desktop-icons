@@ -608,6 +608,8 @@ or Shell call alone is not proof of correct on-screen appearance.
 - **An [MCP server](#mcp-server)** for AI-assisted desktop organization.
 - **Python bindings via [PyO3](https://pyo3.rs/):** the animation engine stays in Rust.
 - **Off-screen rendering:** build scenes and export frames without moving real icons.
+- **[Desktop capture](docs/concepts/rendering.md#desktop-layers):** render transparent icons,
+  the Windows wallpaper, or both, without capturing open windows.
 
 **Performance:** the aim is smooth animation across a full desktop with 200+
 icons. Recorded GPU tests cover 256 icons at 3840 x 2400, but off-screen render

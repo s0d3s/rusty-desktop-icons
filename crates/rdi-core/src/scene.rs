@@ -8,6 +8,24 @@ pub struct CapturedFrame {
     pub pixels: Vec<u8>,
 }
 
+/// Layers to reconstruct from Shell data, without reading the screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CaptureMode {
+    /// Icon artwork and enabled decorations on transparency.
+    Icons,
+    /// The configured system wallpaper or background color.
+    Wallpaper,
+    /// Icon artwork over the system background.
+    Desktop,
+}
+
+/// A still frame and the exact display geometry used to produce it.
+#[derive(Clone, Debug)]
+pub struct DesktopCapture {
+    pub frame: CapturedFrame,
+    pub monitors: Vec<crate::MonitorInfo>,
+}
+
 pub trait SceneRenderer {
     fn render(&mut self, frame: &[IconFrame], seconds: f64) -> Result<CapturedFrame, DesktopError>;
 }
@@ -182,6 +200,8 @@ mod tests {
         assert_eq!(session.render_at(1.0).unwrap().pixels[0], 120);
         assert_eq!(controller.get_flags().unwrap(), 42);
         assert!(matches!(controller.prepare_scene(scene.clone()), Err(DesktopError::AnimationBusy)));
+        assert!(matches!(controller.capture_desktop(CaptureMode::Desktop, None, Default::default()),
+            Err(DesktopError::AnimationBusy)));
         assert!(matches!(controller.set_positions(vec![]), Err(DesktopError::AnimationBusy)));
         assert!(session.render_at(f64::NAN).is_err());
         assert!(session.render_at(3.0).is_err());

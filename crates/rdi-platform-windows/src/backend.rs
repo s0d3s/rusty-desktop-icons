@@ -506,11 +506,21 @@ impl DesktopBackend for WindowsBackend {
                 Point::new(layout.size_px.0 as i32, layout.size_px.1 as i32), spacing,
                 origin, true)?);
         }
-        let bounds = monitors.iter().map(|monitor| monitor.bounds).reduce(|left, right| {
-            rdi_core::Rect::new(left.left.min(right.left), left.top.min(right.top),
-                left.right.max(right.right), left.bottom.max(right.bottom))
-        }).ok_or_else(|| DesktopError::BackendUnavailable("no desktop monitors".into()))?;
+        let bounds = crate::capture::bounds(&monitors)?;
         Ok(rdi_core::DesktopInfo { bounds, monitors, grids })
+    }
+
+    fn capture_desktop(
+        &mut self,
+        mode: rdi_core::CaptureMode,
+        monitor_id: Option<&str>,
+        options: OverlayRenderOptions,
+    ) -> Result<rdi_core::DesktopCapture, DesktopError> {
+        if crate::overlay::overlay_in_use() {
+            return Err(DesktopError::AnimationBusy);
+        }
+        self.com.ensure_co_initialized()?;
+        crate::capture::render(self, mode, monitor_id, options)
     }
 
     fn begin_overlay_session(

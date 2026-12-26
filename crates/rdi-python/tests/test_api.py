@@ -135,7 +135,7 @@ def test_packaged_stubs_cover_public_api() -> None:
 
 
 @pytest.mark.parametrize("enum_type", [
-    rdi.KeyframeInterp, rdi.ShaderPipeline, rdi.BuiltinShader, rdi.CurveKind,
+    rdi.CaptureMode, rdi.KeyframeInterp, rdi.ShaderPipeline, rdi.BuiltinShader, rdi.CurveKind,
     rdi.DurationKind, rdi.FolderFlagOpKind, rdi.FinishReasonKind, rdi.LogTarget,
 ])
 def test_string_enum_protocol(enum_type: type[Enum]) -> None:
@@ -500,6 +500,47 @@ def test_procedural_descriptor_interface() -> None:
         rdi.RenderPass(blend="unknown")
     with pytest.raises(rdi.InvalidEffect):
         rdi.EffectParameter("count", 0.5, min=0, max=4, kind="integer")
+
+
+def test_capture_desktop_validation() -> None:
+    controller = rdi.DesktopController()
+    with pytest.raises(ValueError, match="icons.*wallpaper.*desktop"):
+        controller.capture_desktop("screen")
+    if sys.platform != "win32":
+        with pytest.raises(UnsupportedPlatform):
+            controller.capture_desktop()
+
+
+@pytest.mark.skipif(sys.platform != "win32" or os.environ.get("RDI_DESKTOP_TESTS") != "1",
+                    reason="opt-in read-only desktop layer capture")
+def test_capture_desktop_layers() -> None:
+    controller = rdi.DesktopController()
+    flags = controller.get_flags()
+    icons = {i.id: i.position for i in controller.list_icons()}
+    monitor = next(m for m in controller.list_monitors() if m.is_primary)
+    with pytest.raises(rdi.BackendUnavailable, match="unknown monitor"):
+        controller.capture_desktop("wallpaper", monitor_id="not-a-display")
+    layers: dict[str, bytes] = {}
+    for mode in rdi.CaptureMode:
+        frame = controller.capture_desktop(mode, monitor_id=monitor.id)
+        assert [m.id for m in frame.monitors] == [monitor.id]
+        assert (frame.width, frame.height) == monitor.resolution
+        assert frame.pixel_format == "BGRA8_PREMULTIPLIED"
+        pixels = frame.pixels
+        assert len(pixels) == frame.stride * frame.height
+        layers[mode] = pixels
+    assert min(layers["wallpaper"][3::4]) == min(layers["desktop"][3::4]) == 255
+    alpha = layers["icons"][3::4]
+    assert min(alpha) == 0
+    if any(monitor.contains(pt) for pt in icons.values()):
+        assert max(alpha) > 0
+    for i in range(0, len(alpha), 97):
+        for channel in range(3):
+            j = 4 * i + channel
+            expected = layers["icons"][j] + round(layers["wallpaper"][j] * (255 - alpha[i]) / 255)
+            assert layers["desktop"][j] == min(255, expected)
+    assert {i.id: i.position for i in controller.list_icons()} == icons
+    assert controller.get_flags() == flags
 
 
 def test_desktop_grid_api_and_option_validation() -> None:

@@ -75,7 +75,7 @@ impl ComContext {
     /// `S_FALSE` (thread already initialised) is treated as success —
     /// matches the C++ / legacy behaviour and the documented contract
     /// of `CoInitializeEx`.
-    fn ensure_co_initialized(&mut self) -> Result<(), DesktopError> {
+    pub(crate) fn ensure_co_initialized(&mut self) -> Result<(), DesktopError> {
         if self.co_initialized {
             return Ok(());
         }

@@ -25,6 +25,7 @@ together. Follow the generated [Python reference](../python/index.md) or
 | `PlaybackHandle`, `PlaybackOutcome` | [Timelines](timelines.md): one acknowledged traversal |
 | `Canvas`, Rust `Scene`, `SceneIcon` | [Rendering](rendering.md): explicit off-screen scene data |
 | `RenderSession`, `CapturedFrame` | [Rendering](rendering.md): exact-time pixels |
+| `CaptureMode`, Rust `DesktopCapture` | [Desktop layers](desktop-layers): static desktop pixels and monitor geometry |
 | Rust `SnapshotFrame`, `SnapshotIconGeometry` | [Rendering](rendering.md): geometry diagnostics |
 | `ShaderSource`, `BuiltinShader`, `ShaderPipeline` | [Shaders](shaders/index.md): source and pipeline selection |
 | Python `Shader`, Rust `ShaderProgram`, `Effect` | [Shaders](shaders/index.md): compiled code and per-icon values |
